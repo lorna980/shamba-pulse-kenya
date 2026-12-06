@@ -2,6 +2,14 @@
 require_once 'config/db.php';
 require_once 'assets/crop_svg.php';
 
+if (isset($_GET['mark_sold'])) {
+    $sold_id = (int) $_GET['mark_sold'];
+    $upd = $pdo->prepare("UPDATE farmer_listings SET status = 'Sold' WHERE id = :id");
+    $upd->execute([':id' => $sold_id]);
+    header("Location: marketplace.php");
+    exit;
+}
+
 $county_filter = isset($_GET['county']) ? trim($_GET['county']) : '';
 
 $counties = $pdo->query("SELECT DISTINCT county FROM farmer_listings WHERE status = 'Available' ORDER BY county ASC")->fetchAll(PDO::FETCH_COLUMN);
@@ -103,6 +111,10 @@ function formatWhatsAppNumber($phone) {
                             <div style="display:flex; gap:8px;">
                                 <a href="tel:<?php echo htmlspecialchars($item['phone_number']); ?>" class="btn btn-outline-green" style="flex:1; text-align:center;">📞 Call</a>
                                 <button type="button" onclick="openWhatsApp('<?php echo $wa_number; ?>', '<?php echo htmlspecialchars($item['farmer_name'], ENT_QUOTES); ?>', '<?php echo htmlspecialchars($item['crop_name'], ENT_QUOTES); ?>')" class="btn btn-success" style="flex:1; text-align:center;">💬 WhatsApp</button>
+                            </div>
+
+                            <div style="margin-top:8px;">
+                                <a href="marketplace.php?mark_sold=<?php echo $item['id']; ?>" onclick="return confirm('Mark this harvest listing as Sold?');" class="btn" style="width:100%; text-align:center; background:#f3f4f6; color:#374151; border:1px solid #d1d5db; font-size:0.82rem;">✓ Mark as Sold</a>
                             </div>
                         </div>
                     </div>
